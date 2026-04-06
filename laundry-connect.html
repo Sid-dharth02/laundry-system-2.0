@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laundry Connect — Premium Laundry Platform</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --bg:#04040f;--bg2:#080818;--bg3:#0d0d22;
+  --surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --txt:#e8eaf6;--txt2:#8b91c4;--txt3:#4a5080;
+  --blue:#4f8ef7;--blue2:#2563eb;--purple:#8b5cf6;--purple2:#7c3aed;
+  --cyan:#22d3ee;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--pink:#ec4899;
+  --grad:linear-gradient(135deg,var(--blue),var(--purple));
+  --grad2:linear-gradient(135deg,var(--purple),var(--pink));
+  --grad3:linear-gradient(135deg,var(--cyan),var(--blue));
+  --glow-blue:0 0 24px rgba(79,142,247,0.35);
+  --glow-pur:0 0 24px rgba(139,92,246,0.35);
+  --font:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r-sm:8px;--r-md:14px;--r-lg:20px;--r-xl:28px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);min-height:100vh;overflow-x:hidden;line-height:1.6}
+.bg-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.18;animation:orb-drift 18s ease-in-out infinite}
+.bg-orb.o1{width:500px;height:500px;background:var(--blue);top:-150px;left:-100px}
+.bg-orb.o2{width:400px;height:400px;background:var(--purple);bottom:-100px;right:-100px;animation-delay:-7s}
+.bg-orb.o3{width:350px;height:350px;background:var(--cyan);top:40%;left:50%;animation-delay:-14s;opacity:0.1}
+@keyframes orb-drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(25px,-20px) scale(1.06)}66%{transform:translate(-15px,30px) scale(0.94)}}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(79,142,247,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,0.035) 1px,transparent 1px);background-size:56px 56px}
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(4,4,15,0.75);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-0.5px;text-decoration:none;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:pointer}
+.nav-brand .icon{font-size:22px;-webkit-text-fill-color:initial}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{color:var(--txt2);text-decoration:none;font-size:14px;font-weight:500;padding:7px 16px;border-radius:var(--r-sm);transition:all 0.2s;border:1px solid transparent;cursor:pointer}
+.nav-links a:hover{color:var(--txt);background:var(--surface2);border-color:var(--border)}
+.nav-links a.active{color:var(--blue);background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.25)}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.nav-user{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2);font-weight:500}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.nav-hamburger{display:none;background:none;border:none;cursor:pointer;color:var(--txt);font-size:20px}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;z-index:199;background:rgba(4,4,15,0.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:12px 20px;flex-direction:column;gap:4px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--txt2);text-decoration:none;padding:10px 14px;border-radius:var(--r-sm);font-size:14px;font-weight:500;transition:all 0.2s;cursor:pointer}
+.mobile-menu a:hover{color:var(--txt);background:var(--surface2)}
+/* PAGE */
+.page-wrap{position:relative;z-index:1;padding:88px 40px 60px;max-width:1200px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;transition:border-color 0.25s,transform 0.25s,box-shadow 0.25s;backdrop-filter:blur(12px)}
+.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:var(--r-md);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);text-decoration:none;position:relative;overflow:hidden;white-space:nowrap}
+.btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0.08);opacity:0;transition:opacity 0.2s}
+.btn:hover::after{opacity:1}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 4px 20px rgba(79,142,247,0.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--glow-blue)}
+.btn-purple{background:var(--grad2);color:#fff;box-shadow:0 4px 20px rgba(139,92,246,0.3)}
+.btn-purple:hover{transform:translateY(-2px);box-shadow:var(--glow-pur)}
+.btn-outline{background:transparent;color:var(--txt);border:1px solid var(--border2)}
+.btn-outline:hover{background:var(--surface2);border-color:var(--blue);color:var(--blue)}
+.btn-success{background:linear-gradient(135deg,var(--green),#059669);color:#fff}
+.btn-danger{background:linear-gradient(135deg,var(--red),#dc2626);color:#fff}
+.btn-sm{padding:8px 16px;font-size:12px;border-radius:var(--r-sm)}
+.btn-lg{padding:16px 32px;font-size:16px}
+.btn-full{width:100%}
+.btn-glow-pulse{animation:glow-pulse 2.5s ease-in-out infinite}
+@keyframes glow-pulse{0%,100%{box-shadow:0 4px 20px rgba(79,142,247,0.3)}50%{box-shadow:0 4px 40px rgba(79,142,247,0.7),0 0 60px rgba(139,92,246,0.3)}}
+/* FORMS */
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.form-label{font-size:13px;font-weight:600;color:var(--txt2);letter-spacing:0.3px}
+.form-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:var(--r-md);color:var(--txt);padding:12px 16px;font-size:14px;font-family:var(--font);outline:none;transition:border-color 0.2s,box-shadow 0.2s,background 0.2s}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,142,247,0.12);background:rgba(79,142,247,0.04)}
+.form-input::placeholder{color:var(--txt3)}
+.form-input option{background:#0d0d22}
+/* PAGE HEADERS */
+.page-header{margin-bottom:32px}
+.page-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.page-eyebrow::before{content:'';width:18px;height:1px;background:var(--blue)}
+.page-title{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:8px}
+.page-title .grad{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.page-desc{font-size:15px;color:var(--txt2);line-height:1.6}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.4px}
+.badge-blue{background:rgba(79,142,247,0.12);color:var(--blue);border:1px solid rgba(79,142,247,0.25)}
+.badge-green{background:rgba(16,185,129,0.12);color:var(--green);border:1px solid rgba(16,185,129,0.25)}
+.badge-amber{background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.25)}
+.badge-red{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.25)}
+.badge-pur{background:rgba(139,92,246,0.12);color:var(--purple);border:1px solid rgba(139,92,246,0.25)}
+.badge-cyan{background:rgba(34,211,238,0.12);color:var(--cyan);border:1px solid rgba(34,211,238,0.25)}
+/* TOAST */
+.toast-container{position:fixed;bottom:28px;right:28px;z-index:999;display:flex;flex-direction:column;gap:10px}
+.toast{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-md);padding:14px 20px;min-width:280px;max-width:380px;box-shadow:0 8px 32px rgba(0,0,0,0.5);animation:toast-in 0.4s cubic-bezier(0.34,1.56,0.64,1);font-size:14px;font-weight:500}
+.toast.removing{animation:toast-out 0.3s ease forwards}
+@keyframes toast-in{from{opacity:0;transform:translateX(60px) scale(0.9)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes toast-out{to{opacity:0;transform:translateX(60px) scale(0.9)}}
+.toast-icon{font-size:18px;flex-shrink:0}
+.toast-success{border-color:rgba(16,185,129,0.35)}
+.toast-error{border-color:rgba(239,68,68,0.35)}
+.toast-info{border-color:rgba(79,142,247,0.35)}
+/* LOADING */
+.loading-overlay{position:fixed;inset:0;z-index:500;background:rgba(4,4,15,0.92);backdrop-filter:blur(10px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.loading-overlay.show{display:flex;animation:fade-in 0.3s}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.loader-ring{width:56px;height:56px;border:3px solid rgba(79,142,247,0.15);border-top-color:var(--blue);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{color:var(--txt2);font-size:14px;font-weight:500}
+/* MODAL */
+.modal-backdrop{position:fixed;inset:0;z-index:400;background:rgba(4,4,15,0.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.show{display:flex;animation:fade-in 0.25s}
+.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-xl);padding:40px;max-width:460px;width:100%;animation:modal-in 0.4s cubic-bezier(0.34,1.56,0.64,1);text-align:center}
+@keyframes modal-in{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+.modal-icon{font-size:52px;margin-bottom:16px}
+.modal-title{font-size:24px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px}
+.modal-desc{font-size:15px;color:var(--txt2);line-height:1.65;margin-bottom:24px}
+/* STARS */
+.stars{display:flex;gap:2px;color:var(--amber);font-size:13px}
+/* ROLE TABS */
+.role-tabs{display:flex;gap:8px;margin-bottom:24px}
+.role-tab{flex:1;padding:12px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:all 0.2s;text-align:center;font-size:14px;font-weight:600;color:var(--txt2)}
+.role-tab:hover{border-color:var(--border2);color:var(--txt)}
+.role-tab.active{border-color:var(--blue);background:rgba(79,142,247,0.1);color:var(--blue)}
+.role-tab .tab-icon{font-size:20px;display:block;margin-bottom:4px}
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;text-align:center}
+.stat-num{font-size:32px;font-weight:800;letter-spacing:-1px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1}
+.stat-label{font-size:12px;color:var(--txt2);font-weight:500;margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:3px}
+/* UTILS */
+.flex{display:flex}.flex-col{display:flex;flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}.gap-20{gap:20px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}
+.mb-8{margin-bottom:8px}.mb-16{margin-bottom:16px}.mb-24{margin-bottom:24px}
+.text-sm{font-size:13px}.text-xs{font-size:11px}.text-muted{color:var(--txt2)}.text-center{text-align:center}
+.fw-600{font-weight:600}.fw-700{font-weight:700}.hidden{display:none!important}
+@keyframes slide-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.animate-up{animation:slide-up 0.5s ease both}
+.delay-1{animation-delay:0.08s}.delay-2{animation-delay:0.16s}.delay-3{animation-delay:0.24s}.delay-4{animation-delay:0.32s}
+/* AUTH */
+.auth-scene{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 20px;position:relative;z-index:1}
+.auth-box{width:100%;max-width:480px;background:rgba(13,13,34,0.8);border:1px solid var(--border2);border-radius:var(--r-xl);padding:44px 40px;backdrop-filter:blur(24px);animation:slide-up 0.5s ease;box-shadow:0 24px 80px rgba(0,0,0,0.6),0 0 60px rgba(79,142,247,0.06)}
+.auth-logo{text-align:center;margin-bottom:32px}
+.auth-logo .logo-icon{width:60px;height:60px;border-radius:18px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;box-shadow:var(--glow-blue)}
+.auth-logo .logo-text{font-size:22px;font-weight:800;letter-spacing:-0.5px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.auth-logo .logo-sub{font-size:13px;color:var(--txt2);margin-top:2px}
+.auth-title{font-size:24px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--txt2);margin-bottom:28px}
+.auth-footer{text-align:center;margin-top:20px;font-size:14px;color:var(--txt2)}
+.auth-footer a{color:var(--blue);text-decoration:none;font-weight:600;cursor:pointer}
+.input-icon{position:relative}
+.input-icon .form-input{padding-left:44px}
+.input-icon i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:15px;transition:color 0.2s}
+.input-icon:focus-within i{color:var(--blue)}
+.pw-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--txt3);font-size:14px;transition:color 0.2s;padding:0}
+.pw-toggle:hover{color:var(--txt2)}
+/* HOME PAGE */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:100px 24px 60px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.25);border-radius:999px;padding:6px 18px;margin-bottom:28px;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--blue);text-transform:uppercase;animation:slide-up 0.6s ease}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:hero-pulse 2s infinite}
+@keyframes hero-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+h1.hero-title{font-size:clamp(44px,8vw,88px);font-weight:800;letter-spacing:-4px;line-height:0.95;margin-bottom:24px;animation:slide-up 0.6s 0.1s ease both}
+.hero-title .line1{display:block;color:var(--txt)}
+.hero-title .line2{display:block;background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 50%,var(--pink) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:18px;color:var(--txt2);line-height:1.65;max-width:560px;margin:0 auto 40px;font-weight:300;animation:slide-up 0.6s 0.2s ease both}
+.hero-buttons{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:slide-up 0.6s 0.3s ease both}
+.phone-section{position:relative;z-index:1;padding:0 24px 70px;animation:slide-up 0.8s 0.4s ease both}
+.phone-mockup{width:260px;height:460px;background:rgba(13,13,34,0.92);border:1px solid var(--border2);border-radius:36px;margin:0 auto;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,0.6),0 0 80px rgba(79,142,247,0.12)}
+.phone-screen{padding:20px 16px}
+.phone-notch{width:70px;height:5px;background:var(--border2);border-radius:3px;margin:0 auto 14px}
+.phone-card-mini{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:9px}
+.phone-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.phone-name{font-size:11px;font-weight:700;margin-bottom:1px}
+.phone-sub{font-size:9px;color:var(--txt2)}
+.phone-stars{color:var(--amber);font-size:8px}
+.stats-section{position:relative;z-index:1;display:flex;justify-content:center;padding:0 24px 70px}
+.stats-band{display:flex;border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;backdrop-filter:blur(16px);background:rgba(13,13,34,0.6);width:100%;max-width:900px}
+.stats-item{flex:1;padding:26px 20px;text-align:center;border-right:1px solid var(--border)}
+.stats-item:last-child{border-right:none}
+.stats-num{font-size:32px;font-weight:800;letter-spacing:-1px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stats-label{font-size:11px;color:var(--txt3);margin-top:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.section{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 24px 70px}
+.section-header{margin-bottom:48px;max-width:540px}
+.section-eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--blue);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-eyebrow::before{content:'';width:18px;height:1px;background:var(--blue)}
+.section-title{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:12px}
+.section-title .grad{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.section-desc{font-size:15px;color:var(--txt2);line-height:1.7}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:30px;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden}
+.feature-card::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;filter:blur(60px);opacity:0;transition:opacity 0.3s;pointer-events:none}
+.feature-card:hover{transform:translateY(-5px);border-color:var(--border2);box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+.feature-card:hover::before{opacity:0.15}
+.fc-b::before{background:var(--blue)}.fc-p::before{background:var(--purple)}.fc-c::before{background:var(--cyan)}.fc-g::before{background:var(--green)}
+.feature-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px;transition:transform 0.3s}
+.feature-card:hover .feature-icon{transform:scale(1.1) rotate(-5deg)}
+.fi-b{background:rgba(79,142,247,0.15)}.fi-p{background:rgba(139,92,246,0.15)}.fi-c{background:rgba(34,211,238,0.15)}.fi-g{background:rgba(16,185,129,0.15)}
+.feature-name{font-size:17px;font-weight:700;letter-spacing:-0.2px;margin-bottom:8px}
+.feature-desc{font-size:13px;color:var(--txt2);line-height:1.65}
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.how-step{text-align:center;padding:28px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);transition:all 0.25s}
+.how-step:hover{border-color:var(--border2);transform:translateY(-3px)}
+.how-num{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;font-family:var(--mono);background:var(--grad);color:#fff;margin:0 auto 16px;box-shadow:var(--glow-blue)}
+.how-title{font-size:15px;font-weight:700;margin-bottom:8px}
+.how-desc{font-size:12px;color:var(--txt2);line-height:1.6}
+.cta-section{position:relative;z-index:1;padding:0 24px 80px}
+.cta-card{max-width:760px;margin:0 auto;text-align:center;background:rgba(13,13,34,0.7);border:1px solid var(--border2);border-radius:var(--r-xl);padding:64px 40px;backdrop-filter:blur(24px);position:relative;overflow:hidden}
+.cta-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,142,247,0.07),rgba(139,92,246,0.07))}
+.cta-card h2{font-size:clamp(26px,5vw,44px);font-weight:800;letter-spacing:-1.5px;margin-bottom:14px;position:relative;z-index:1}
+.cta-card p{font-size:15px;color:var(--txt2);line-height:1.65;max-width:460px;margin:0 auto 32px;position:relative;z-index:1}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:28px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.footer-brand{font-size:17px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.footer-links{display:flex;gap:18px}
+.footer-links a{color:var(--txt3);text-decoration:none;font-size:12px;transition:color 0.2s;cursor:pointer}
+.footer-links a:hover{color:var(--txt2)}
+.footer-copy{font-size:11px;color:var(--txt3)}
+/* CUSTOMER PAGE */
+.map-placeholder{width:100%;height:260px;border-radius:var(--r-lg);background:var(--bg3);border:1px solid var(--border);position:relative;overflow:hidden;margin-bottom:28px}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(79,142,247,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,0.06) 1px,transparent 1px);background-size:32px 32px}
+.map-roads{position:absolute;inset:0;background:linear-gradient(rgba(79,142,247,0.12) 0,rgba(79,142,247,0.12) 2px,transparent 2px) 0 40% / 100% auto,linear-gradient(rgba(79,142,247,0.12) 0,rgba(79,142,247,0.12) 2px,transparent 2px) 0 65% / 100% auto,linear-gradient(90deg,rgba(79,142,247,0.12) 0,rgba(79,142,247,0.12) 2px,transparent 2px) 30% 0 / auto 100%,linear-gradient(90deg,rgba(79,142,247,0.12) 0,rgba(79,142,247,0.12) 2px,transparent 2px) 70% 0 / auto 100%}
+.map-you{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
+.map-pulse{width:18px;height:18px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 0 rgba(79,142,247,0.7);animation:map-pulse 2s ease-in-out infinite}
+@keyframes map-pulse{0%{box-shadow:0 0 0 0 rgba(79,142,247,0.7)}70%{box-shadow:0 0 0 16px rgba(79,142,247,0)}100%{box-shadow:0 0 0 0 rgba(79,142,247,0)}}
+.map-you-label{font-size:11px;font-weight:700;color:var(--blue);background:rgba(4,4,15,0.8);padding:2px 8px;border-radius:4px}
+.map-pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform 0.2s;z-index:1}
+.map-pin:hover{transform:scale(1.2) translateY(-3px)}
+.pin-dot{width:12px;height:12px;border-radius:50%;border:2px solid rgba(4,4,15,0.8)}
+.pin-label{font-size:9px;font-weight:700;background:rgba(4,4,15,0.85);padding:2px 6px;border-radius:3px;white-space:nowrap;margin-top:2px}
+.map-legend{position:absolute;bottom:12px;right:12px;background:rgba(13,13,34,0.85);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px;font-size:11px;color:var(--txt2);display:flex;flex-direction:column;gap:6px}
+.map-legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+.search-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.search-input-wrap{flex:1;min-width:200px;position:relative}
+.search-input-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:15px}
+.search-input-wrap input{padding-left:42px}
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter-chip{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:600;color:var(--txt2);cursor:pointer;transition:all 0.2s}
+.filter-chip:hover,.filter-chip.active{border-color:var(--blue);color:var(--blue);background:rgba(79,142,247,0.1)}
+.laundry-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.laundry-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);animation:slide-up 0.5s ease both}
+.laundry-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,0.4)}
+.card-top{padding:20px 20px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.card-icon-wrap{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;position:relative}
+.card-status{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.status-dot{width:8px;height:8px;border-radius:50%}
+.card-body{padding:16px 20px}
+.card-name{font-size:17px;font-weight:700;margin-bottom:4px;letter-spacing:-0.3px}
+.card-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--txt2);margin-bottom:10px}
+.card-meta span{display:flex;align-items:center;gap:4px}
+.card-rating{display:flex;align-items:center;gap:5px;margin-bottom:10px}
+.rating-num{font-size:14px;font-weight:700}
+.rating-count{font-size:12px;color:var(--txt3)}
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tag{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;background:var(--surface2);border:1px solid var(--border);color:var(--txt2)}
+.card-footer{padding:0 20px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-price{font-size:17px;font-weight:800}
+.card-price span{font-size:12px;color:var(--txt2);font-weight:400}
+.quick-banner{background:linear-gradient(135deg,rgba(79,142,247,0.12),rgba(139,92,246,0.12));border:1px solid rgba(79,142,247,0.2);border-radius:var(--r-lg);padding:24px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+.quick-banner h3{font-size:18px;font-weight:700;margin-bottom:4px}
+.quick-banner p{font-size:14px;color:var(--txt2)}
+/* OWNER PAGE */
+.owner-header{background:linear-gradient(135deg,rgba(79,142,247,0.1),rgba(139,92,246,0.1));border:1px solid rgba(79,142,247,0.15);border-radius:var(--r-xl);padding:28px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+.owner-info{display:flex;align-items:center;gap:16px}
+.owner-avatar{width:60px;height:60px;border-radius:18px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:var(--glow-blue)}
+.owner-name{font-size:20px;font-weight:800;letter-spacing:-0.3px;margin-bottom:2px}
+.owner-meta{font-size:13px;color:var(--txt2);display:flex;gap:12px;flex-wrap:wrap}
+.owner-meta span{display:flex;align-items:center;gap:5px}
+.toggle-status{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 16px;cursor:pointer;transition:all 0.2s}
+.toggle-status.open{border-color:var(--green);background:rgba(16,185,129,0.1)}
+.status-toggle-dot{width:10px;height:10px;border-radius:50%;background:var(--txt3);transition:background 0.3s}
+.toggle-status.open .status-toggle-dot{background:var(--green);box-shadow:0 0 8px rgba(16,185,129,0.5)}
+.toggle-status-label{font-size:13px;font-weight:700}
+.order-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;margin-bottom:20px}
+.order-tab{flex:1;padding:11px 16px;text-align:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--txt2);background:var(--surface);transition:all 0.2s;border-right:1px solid var(--border)}
+.order-tab:last-child{border-right:none}
+.order-tab:hover{color:var(--txt);background:var(--surface2)}
+.order-tab.active{color:var(--blue);background:rgba(79,142,247,0.12)}
+.tab-count{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;margin-left:6px;background:rgba(79,142,247,0.2);color:var(--blue);font-weight:700}
+.orders-list{display:flex;flex-direction:column;gap:12px}
+.order-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;transition:all 0.25s;animation:slide-up 0.4s ease both}
+.order-card:hover{border-color:var(--border2);box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+.order-card-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02);flex-wrap:wrap;gap:8px}
+.order-id{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--blue)}
+.order-card-body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.order-field{display:flex;flex-direction:column;gap:3px}
+.order-field-key{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--txt3)}
+.order-field-val{font-size:13px;font-weight:600;color:var(--txt)}
+.order-card-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.earnings-panel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.earnings-box{background:linear-gradient(135deg,rgba(79,142,247,0.08),rgba(139,92,246,0.08));border:1px solid rgba(79,142,247,0.15);border-radius:var(--r-lg);padding:20px}
+.earnings-num{font-size:28px;font-weight:800;letter-spacing:-1px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.earnings-label{font-size:12px;color:var(--txt2);margin-top:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.empty-state{text-align:center;padding:48px 24px;color:var(--txt3)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:16px;opacity:0.5}
+.empty-state h3{font-size:18px;font-weight:700;margin-bottom:8px;color:var(--txt2)}
+/* TRACKING */
+.tracking-layout{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+.stepper{display:flex;flex-direction:column;gap:0;padding:8px 0}
+.step{display:flex;gap:16px;align-items:flex-start;position:relative;padding-bottom:36px}
+.step:last-child{padding-bottom:0}
+.step:last-child .step-line{display:none}
+.step-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.step-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid var(--border);background:var(--surface);transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);position:relative;z-index:1}
+.step-icon.done{border-color:var(--green);background:rgba(16,185,129,0.15);box-shadow:0 0 20px rgba(16,185,129,0.3);animation:step-bounce 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+.step-icon.current{border-color:var(--blue);background:rgba(79,142,247,0.15);box-shadow:0 0 20px rgba(79,142,247,0.4);animation:step-pulse 2s ease-in-out infinite}
+@keyframes step-bounce{0%{transform:scale(0.7)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes step-pulse{0%,100%{box-shadow:0 0 20px rgba(79,142,247,0.4)}50%{box-shadow:0 0 40px rgba(79,142,247,0.7)}}
+.step-line{width:2px;flex:1;min-height:28px;background:var(--border);margin:4px 0;position:relative;overflow:hidden}
+.step-line::after{content:'';position:absolute;top:0;left:0;right:0;height:0%;background:linear-gradient(to bottom,var(--green),var(--blue));transition:height 1s ease}
+.step-line.filled::after{height:100%}
+.step-content{flex:1;padding-top:12px}
+.step-label{font-size:16px;font-weight:700;margin-bottom:4px;letter-spacing:-0.2px;transition:color 0.3s}
+.step.done .step-label{color:var(--green)}.step.current .step-label{color:var(--blue)}.step.waiting .step-label{color:var(--txt3)}
+.step-desc{font-size:13px;color:var(--txt2);line-height:1.5;margin-bottom:4px}
+.step-time{font-size:11px;color:var(--txt3);font-family:var(--mono);display:flex;align-items:center;gap:5px}
+.check-overlay{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700;opacity:0;transform:scale(0);transition:all 0.3s}
+.step-icon.done .check-overlay{opacity:1;transform:scale(1)}
+.overall-progress{margin-bottom:28px}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.progress-label{font-size:13px;font-weight:600;color:var(--txt2)}
+.progress-pct{font-size:15px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.progress-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--purple),var(--cyan));background-size:200% 100%;transition:width 1s ease;animation:progress-shimmer 2s linear infinite}
+@keyframes progress-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.info-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-xl);padding:24px;position:sticky;top:88px}
+.info-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)}
+.info-row:last-of-type{border-bottom:none}
+.info-key{font-size:12px;color:var(--txt3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.info-val{font-size:13px;font-weight:600;text-align:right;max-width:60%}
+.delivery-estimate{background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(79,142,247,0.1));border:1px solid rgba(16,185,129,0.2);border-radius:var(--r-md);padding:16px;margin-bottom:16px;text-align:center}
+.delivery-time{font-size:26px;font-weight:800;letter-spacing:-0.5px;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.delivery-label{font-size:12px;color:var(--txt2);margin-top:2px}
+.order-search{display:flex;gap:10px;margin-bottom:24px}
+.order-search input{flex:1}
+.order-chip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.order-option{padding:7px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:700;color:var(--txt2);cursor:pointer;transition:all 0.2s;font-family:var(--mono)}
+.order-option:hover,.order-option.active{border-color:var(--blue);color:var(--blue);background:rgba(79,142,247,0.1)}
+/* BOOKING PAGE */
+.booking-layout{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+.form-section-title{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.time-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:6px}
+.time-slot{padding:10px 8px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);text-align:center;cursor:pointer;font-size:12px;font-weight:600;color:var(--txt2);transition:all 0.2s}
+.time-slot:hover{border-color:var(--border2);color:var(--txt)}
+.time-slot.selected{border-color:var(--blue);background:rgba(79,142,247,0.12);color:var(--blue)}
+.time-slot.disabled{opacity:0.4;cursor:not-allowed}
+.clothes-checkboxes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.clothes-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:all 0.2s}
+.clothes-item:hover{border-color:var(--border2)}
+.clothes-item.checked{border-color:var(--purple);background:rgba(139,92,246,0.1)}
+.clothes-item input{display:none}
+.clothes-icon{font-size:18px}
+.clothes-label{font-size:13px;font-weight:600;color:var(--txt2);line-height:1.2}
+.clothes-item.checked .clothes-label{color:var(--purple)}
+.summary-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-xl);padding:28px;position:sticky;top:88px}
+.summary-title{font-size:16px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.summary-line{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.summary-line:last-of-type{border-bottom:none}
+.summary-line .key{color:var(--txt2)}
+.summary-line .val{font-weight:600}
+.summary-total{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:20px;font-weight:800}
+.laundry-select-card{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px;cursor:pointer;transition:all 0.2s;margin-bottom:8px}
+.laundry-select-card:hover,.laundry-select-card.selected{border-color:var(--blue);background:rgba(79,142,247,0.08)}
+.laundry-select-card .ls-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.laundry-select-card .ls-name{font-size:14px;font-weight:600}
+.laundry-select-card .ls-detail{font-size:11px;color:var(--txt2)}
+.laundry-select-card.selected .ls-name{color:var(--blue)}
+.check-mark{margin-left:auto;color:var(--blue);font-size:16px;opacity:0}
+.laundry-select-card.selected .check-mark{opacity:1}
+.weight-slider{width:100%;margin:8px 0;accent-color:var(--blue)}
+.weight-display{text-align:center;font-size:28px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.special-field{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 16px;resize:vertical;min-height:80px;font-family:var(--font);font-size:13px;color:var(--txt);width:100%;outline:none;transition:border-color 0.2s}
+.special-field:focus{border-color:var(--blue)}
+.special-field::placeholder{color:var(--txt3)}
+/* SIGNUP EXTRAS */
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.strength-bar{height:3px;border-radius:2px;background:var(--border);margin-top:6px;overflow:hidden}
+.strength-fill{height:100%;width:0%;border-radius:2px;transition:width 0.4s,background 0.4s}
+.pw-hint{font-size:11px;color:var(--txt3);margin-top:4px}
+.perk-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.perk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 12px}
+.perk i{color:var(--green);font-size:11px}
+/* RESPONSIVE */
+@media(max-width:900px){.booking-layout{grid-template-columns:1fr}.tracking-layout{grid-template-columns:1fr}}
+@media(max-width:768px){.navbar{padding:0 20px}.nav-links{display:none}.nav-hamburger{display:block}.page-wrap{padding:80px 16px 48px}.grid-2,.grid-3{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}.stats-band{flex-direction:column}.stats-item{border-right:none;border-bottom:1px solid var(--border)}.stats-item:last-child{border-bottom:none}.order-card-body{grid-template-columns:1fr}.earnings-panel{grid-template-columns:1fr}footer{flex-direction:column;align-items:center;text-align:center;padding:24px 20px}.cta-card{padding:40px 24px}}
+@media(max-width:600px){.row-2{grid-template-columns:1fr}.auth-box{padding:32px 24px}}
+@media(max-width:480px){.stat-grid{grid-template-columns:1fr 1fr}.page-title{font-size:26px}}
+</style>
+</head>
+<body>
+
+<div class="bg-scene">
+  <div class="bg-orb o1" id="orb1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-orb o3"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+<!-- LOADING -->
+<div class="loading-overlay" id="globalLoader"><div class="loader-ring"></div><div class="loader-text" id="loaderText">Loading...</div></div>
+<!-- MODAL -->
+<div class="modal-backdrop" id="globalModal">
+  <div class="modal">
+    <div class="modal-icon" id="mIcon"></div>
+    <div class="modal-title" id="mTitle"></div>
+    <div class="modal-desc" id="mDesc"></div>
+    <button class="btn btn-primary btn-lg" id="mBtn" style="width:100%"></button>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="mainNav">
+  <div class="nav-brand" onclick="nav('home')"><span class="icon">🫧</span>Laundry Connect</div>
+  <div class="nav-links" id="navLinks">
+    <!-- filled by JS -->
+  </div>
+  <div class="nav-actions">
+    <div class="nav-user" id="navUserWrap" style="display:none">
+      <div class="nav-avatar" id="navAvatar">U</div>
+      <span id="navUserName">User</span>
+    </div>
+    <button class="nav-hamburger" id="navBurger"><i class="fa fa-bars"></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu" style="display:none"></div>
+
+<!-- ========== PAGES ========== -->
+
+<!-- HOME -->
+<div id="page-home" class="page">
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow"><div class="hero-dot"></div>Premium Laundry Platform</div>
+      <h1 class="hero-title">
+        <span class="line1">Clean Clothes.</span>
+        <span class="line2">Zero Hassle.</span>
+      </h1>
+      <p class="hero-desc">Connect with top-rated laundry services near you. Schedule pickups, track orders in real-time, and get your clothes back fresh.</p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary btn-lg btn-glow-pulse" id="heroMainBtn" onclick="nav('login')"><i class="fa fa-play"></i> Get Started Free</button>
+        <button class="btn btn-outline btn-lg" onclick="nav('customer')"><i class="fa fa-eye"></i> See Demo</button>
+      </div>
+    </div>
+  </div>
+  <div class="phone-section">
+    <div class="phone-mockup"><div class="phone-screen">
+      <div class="phone-notch"></div>
+      <div style="font-size:9px;font-weight:700;color:var(--blue);letter-spacing:0.8px;margin-bottom:10px;text-transform:uppercase">Nearby Services</div>
+      <div class="phone-card-mini"><div class="phone-icon" style="background:rgba(79,142,247,0.15)">🫧</div><div><div class="phone-name">SparkWash Pro</div><div class="phone-sub">0.4 km · <span class="phone-stars">★★★★★</span> 4.9</div></div><div style="margin-left:auto;font-size:9px;font-weight:700;color:var(--blue);background:rgba(79,142,247,0.15);padding:3px 7px;border-radius:5px">₹60/kg</div></div>
+      <div class="phone-card-mini"><div class="phone-icon" style="background:rgba(139,92,246,0.15)">✨</div><div><div class="phone-name">FreshPress Studio</div><div class="phone-sub">0.9 km · <span class="phone-stars">★★★★★</span> 4.7</div></div><div style="margin-left:auto;font-size:9px;font-weight:700;color:#a78bfa;background:rgba(139,92,246,0.15);padding:3px 7px;border-radius:5px">₹50/kg</div></div>
+      <div class="phone-card-mini"><div class="phone-icon" style="background:rgba(6,182,212,0.15)">🌊</div><div><div class="phone-name">CleanCycle Hub</div><div class="phone-sub">1.2 km · <span class="phone-stars">★★★★</span> 4.6</div></div><div style="margin-left:auto;font-size:9px;font-weight:700;color:var(--cyan);background:rgba(6,182,212,0.15);padding:3px 7px;border-radius:5px">₹45/kg</div></div>
+      <div style="margin-top:12px;padding:10px;background:rgba(79,142,247,0.1);border-radius:10px;border:1px solid rgba(79,142,247,0.2)"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Active Order LC-2841</div><div style="font-size:10px;color:var(--green);font-weight:600"><i class="fa fa-circle" style="font-size:6px"></i> Picked Up · In Transit</div></div>
+      <div style="margin-top:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:10px"><div style="font-size:9px;font-weight:700;color:var(--green);margin-bottom:2px">DELIVERY ESTIMATE</div><div style="font-size:14px;font-weight:800;color:var(--green)">~2-3 hours</div></div>
+    </div></div>
+    <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--txt3)"><i class="fa fa-mobile-alt"></i> Works on all devices</div>
+  </div>
+  <div class="stats-section"><div class="stats-band">
+    <div class="stats-item"><div class="stats-num">50K+</div><div class="stats-label">Happy Customers</div></div>
+    <div class="stats-item"><div class="stats-num">1,200+</div><div class="stats-label">Laundry Partners</div></div>
+    <div class="stats-item"><div class="stats-num">4.8★</div><div class="stats-label">Avg Rating</div></div>
+    <div class="stats-item"><div class="stats-num">98%</div><div class="stats-label">On-Time Delivery</div></div>
+  </div></div>
+  <div class="section">
+    <div class="section-header"><div class="section-eyebrow">Why Choose Us</div><h2 class="section-title">Everything you need,<br><span class="grad">nothing you don't.</span></h2><p class="section-desc">A seamless experience from pickup to delivery, built for customers and laundry owners alike.</p></div>
+    <div class="features-grid">
+      <div class="feature-card fc-b"><div class="feature-icon fi-b">📍</div><div class="feature-name">Find Nearby Services</div><div class="feature-desc">Discover top-rated laundry services in your area with real-time availability and transparent pricing.</div></div>
+      <div class="feature-card fc-p"><div class="feature-icon fi-p">📦</div><div class="feature-name">Schedule Pickup</div><div class="feature-desc">Book a convenient pickup slot in seconds. Choose clothes type, weight, and preferred time.</div></div>
+      <div class="feature-card fc-c"><div class="feature-icon fi-c">🗺️</div><div class="feature-name">Live Tracking</div><div class="feature-desc">Follow every step from pickup to delivery. Real-time status updates so you're never left wondering.</div></div>
+      <div class="feature-card fc-g"><div class="feature-icon fi-g">⚡</div><div class="feature-name">Owner Dashboard</div><div class="feature-desc">Laundry owners get a powerful dashboard to manage orders, update statuses, and track earnings.</div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header"><div class="section-eyebrow">How It Works</div><h2 class="section-title">Fresh clothes in<br><span class="grad">4 simple steps.</span></h2></div>
+    <div class="how-grid">
+      <div class="how-step"><div class="how-num">01</div><div class="how-title">Find a Laundry</div><div class="how-desc">Browse nearby services, compare ratings and prices, and choose your favourite.</div></div>
+      <div class="how-step"><div class="how-num">02</div><div class="how-title">Book Pickup</div><div class="how-desc">Schedule a convenient pickup time. Our partner arrives at your door on time.</div></div>
+      <div class="how-step"><div class="how-num">03</div><div class="how-title">We Handle It</div><div class="how-desc">Your clothes are washed, dried, and folded by professionals with care.</div></div>
+      <div class="how-step"><div class="how-num">04</div><div class="how-title">Delivered Fresh</div><div class="how-desc">Your clean, neatly folded clothes are delivered back to your door.</div></div>
+    </div>
+  </div>
+  <div class="cta-section"><div class="cta-card">
+    <h2>Ready for clean clothes?</h2>
+    <p>Join 50,000+ customers who trust Laundry Connect for effortless laundry. Free to sign up, no commitments.</p>
+    <div class="cta-btns">
+      <button class="btn btn-primary btn-lg" onclick="nav('signup')"><i class="fa fa-user-plus"></i> Create Account</button>
+      <button class="btn btn-outline btn-lg" onclick="nav('login')"><i class="fa fa-sign-in-alt"></i> Sign In</button>
+    </div>
+  </div></div>
+  <footer>
+    <div class="footer-brand">🫧 Laundry Connect</div>
+    <div class="footer-links">
+      <a onclick="nav('home')">Home</a><a onclick="nav('customer')">Customer</a><a onclick="nav('owner')">Owners</a><a onclick="nav('tracking')">Track</a><a onclick="nav('login')">Login</a>
+    </div>
+    <div class="footer-copy">© 2025 Laundry Connect</div>
+  </footer>
+</div>
+
+<!-- LOGIN -->
+<div id="page-login" class="page">
+  <div class="auth-scene">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <div class="logo-icon">🫧</div>
+        <div class="logo-text">Laundry Connect</div>
+        <div class="logo-sub">Premium Laundry Platform</div>
+      </div>
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Sign in to your account to continue.</div>
+      <div class="role-tabs">
+        <div class="role-tab active" onclick="selectLoginRole('customer',this)"><span class="tab-icon">👤</span>Customer</div>
+        <div class="role-tab" onclick="selectLoginRole('owner',this)"><span class="tab-icon">🏪</span>Laundry Owner</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <div class="input-icon"><input class="form-input" type="email" id="loginEmail" placeholder="you@example.com"><i class="fa fa-envelope"></i></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-icon" style="position:relative">
+          <input class="form-input" type="password" id="loginPw" placeholder="Enter your password">
+          <i class="fa fa-lock"></i>
+          <button class="pw-toggle" onclick="togglePw('loginPw','loginPwIcon')"><i class="fa fa-eye" id="loginPwIcon"></i></button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full btn-lg btn-glow-pulse mt-8" onclick="doLogin()"><i class="fa fa-sign-in-alt"></i> Sign In</button>
+      <div style="display:flex;align-items:center;gap:12px;margin:20px 0"><div style="flex:1;height:1px;background:var(--border)"></div><span style="font-size:12px;color:var(--txt3)">New to Laundry Connect?</span><div style="flex:1;height:1px;background:var(--border)"></div></div>
+      <button class="btn btn-outline btn-full" onclick="nav('signup')"><i class="fa fa-user-plus"></i> Create Account</button>
+      <div class="auth-footer mt-16" style="font-size:12px;color:var(--txt3)">Demo: use any email/password — role selection determines your dashboard.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNUP -->
+<div id="page-signup" class="page">
+  <div class="auth-scene">
+    <div class="auth-box">
+      <div class="auth-logo"><div class="logo-icon" style="background:var(--grad2)">🫧</div><div class="logo-text">Laundry Connect</div></div>
+      <div class="auth-title">Create your account</div>
+      <div class="auth-sub">Join thousands of happy customers and laundry owners.</div>
+      <div class="perk-row">
+        <div class="perk"><i class="fa fa-check"></i> Free signup</div>
+        <div class="perk"><i class="fa fa-check"></i> No hidden fees</div>
+        <div class="perk"><i class="fa fa-check"></i> Instant access</div>
+      </div>
+      <div class="role-tabs">
+        <div class="role-tab active" onclick="selectSignupRole('customer',this)"><span class="tab-icon">👤</span>Customer</div>
+        <div class="role-tab" onclick="selectSignupRole('owner',this)"><span class="tab-icon">🏪</span>Laundry Owner</div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label class="form-label">First Name</label><div class="input-icon"><input class="form-input" type="text" id="signupFirst" placeholder="Rahul"><i class="fa fa-user"></i></div></div>
+        <div class="form-group"><label class="form-label">Last Name</label><div class="input-icon"><input class="form-input" type="text" id="signupLast" placeholder="Sharma"><i class="fa fa-user"></i></div></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email Address</label><div class="input-icon"><input class="form-input" type="email" id="signupEmail" placeholder="you@example.com"><i class="fa fa-envelope"></i></div></div>
+      <div class="form-group" id="signupPhoneGroup" style="display:none"><label class="form-label">Business Phone</label><div class="input-icon"><input class="form-input" type="tel" id="signupPhone" placeholder="+91 98765 43210"><i class="fa fa-phone"></i></div></div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-icon" style="position:relative"><input class="form-input" type="password" id="signupPw" placeholder="Create a strong password" oninput="checkStrength(this.value)"><i class="fa fa-lock"></i><button class="pw-toggle" onclick="togglePw('signupPw','signupPwIcon')"><i class="fa fa-eye" id="signupPwIcon"></i></button></div>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="pw-hint" id="strengthHint">Enter a password to check strength</div>
+      </div>
+      <div class="form-group"><label class="form-label">Confirm Password</label><div class="input-icon" style="position:relative"><input class="form-input" type="password" id="signupConfirm" placeholder="Repeat your password"><i class="fa fa-lock"></i></div></div>
+      <button class="btn btn-purple btn-full btn-lg mt-8" onclick="doSignup()" style="box-shadow:var(--glow-pur)"><i class="fa fa-user-plus"></i> Create Account</button>
+      <div style="font-size:11px;color:var(--txt3);text-align:center;margin-top:12px;line-height:1.5">By signing up, you agree to our <span style="color:var(--purple)">Terms of Service</span> and <span style="color:var(--purple)">Privacy Policy</span>.</div>
+      <div class="auth-footer mt-16">Already have an account? <a onclick="nav('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER DASHBOARD -->
+<div id="page-customer" class="page">
+  <div class="page-wrap">
+    <div class="page-header flex items-center justify-between" style="flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="page-eyebrow">Customer Dashboard</div>
+        <h1 class="page-title">Nearby <span class="grad">Laundries</span></h1>
+        <p class="page-desc">Find and book premium laundry services near you.</p>
+      </div>
+      <button class="btn btn-primary" onclick="nav('booking')"><i class="fa fa-plus"></i> New Booking</button>
+    </div>
+    <div class="stat-grid animate-up">
+      <div class="stat-box"><div class="stat-num">6</div><div class="stat-label">Nearby Services</div></div>
+      <div class="stat-box"><div class="stat-num">4.7</div><div class="stat-label">Avg Rating</div></div>
+      <div class="stat-box"><div class="stat-num">0.4</div><div class="stat-label">Closest (km)</div></div>
+      <div class="stat-box"><div class="stat-num">₹45</div><div class="stat-label">Starting Price</div></div>
+    </div>
+    <div class="quick-banner animate-up delay-1">
+      <div><h3>📦 Your order is on the way!</h3><p>Order <strong style="color:var(--blue)">LC-2841</strong> is currently being picked up. Track it in real-time.</p></div>
+      <button class="btn btn-primary btn-sm" onclick="nav('tracking')"><i class="fa fa-map-marker-alt"></i> Track Now</button>
+    </div>
+    <div class="map-placeholder animate-up delay-2">
+      <div class="map-grid"></div><div class="map-roads"></div>
+      <div class="map-you"><div class="map-pulse"></div><div class="map-you-label">You</div></div>
+      <div class="map-pin" style="top:28%;left:38%"><div class="pin-dot" style="background:#4f8ef7"></div><div class="pin-label" style="color:#4f8ef7">SparkWash</div></div>
+      <div class="map-pin" style="top:55%;left:62%"><div class="pin-dot" style="background:#8b5cf6"></div><div class="pin-label" style="color:#8b5cf6">FreshPress</div></div>
+      <div class="map-pin" style="top:70%;left:30%"><div class="pin-dot" style="background:#06b6d4"></div><div class="pin-label" style="color:#06b6d4">CleanCycle</div></div>
+      <div class="map-pin" style="top:20%;left:70%"><div class="pin-dot" style="background:#ec4899"></div><div class="pin-label" style="color:#ec4899">BrightSpin</div></div>
+      <div class="map-pin" style="top:80%;left:75%"><div class="pin-dot" style="background:#10b981"></div><div class="pin-label" style="color:#10b981">WhiteWave</div></div>
+      <div class="map-legend"><div class="map-legend-item"><div class="legend-dot" style="background:var(--blue)"></div> Open now</div><div class="map-legend-item"><div class="legend-dot" style="background:var(--txt3)"></div> Closed</div></div>
+    </div>
+    <div class="search-bar animate-up delay-2">
+      <div class="search-input-wrap"><i class="fa fa-search"></i><input class="form-input" type="text" id="searchInput" placeholder="Search laundry services..." oninput="filterCards()"></div>
+      <select class="form-input" style="width:auto;min-width:150px" onchange="filterCards()" id="sortSelect">
+        <option value="distance">Sort: Nearest</option><option value="rating">Sort: Top Rated</option><option value="price">Sort: Cheapest</option>
+      </select>
+    </div>
+    <div class="filter-chips animate-up delay-2">
+      <div class="filter-chip active" onclick="setFilter('all',this)">All</div>
+      <div class="filter-chip" onclick="setFilter('open',this)">Open Now</div>
+      <div class="filter-chip" onclick="setFilter('express',this)">Express</div>
+      <div class="filter-chip" onclick="setFilter('drycl',this)">Dry Clean</div>
+      <div class="filter-chip" onclick="setFilter('eco',this)">Eco-Friendly</div>
+      <div class="filter-chip" onclick="setFilter('budget',this)">Budget</div>
+    </div>
+    <div class="laundry-grid" id="laundryGrid"></div>
+  </div>
+</div>
+
+<!-- BOOKING PAGE -->
+<div id="page-booking" class="page">
+  <div class="page-wrap">
+    <div class="page-header"><div class="page-eyebrow">New Booking</div><h1 class="page-title">Book a <span class="grad">Pickup</span></h1><p class="page-desc">Schedule a convenient pickup time and let us handle the rest.</p></div>
+    <div class="booking-layout">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card animate-up"><div class="form-section-title"><i class="fa fa-store"></i> 1. Choose Laundry Service</div><div id="bookLaundryList"></div></div>
+        <div class="card animate-up delay-1">
+          <div class="form-section-title"><i class="fa fa-map-marker-alt"></i> 2. Pickup Address</div>
+          <div class="form-group" style="margin-bottom:12px"><label class="form-label">House / Flat No. & Street</label><div style="position:relative"><input class="form-input" type="text" id="bookAddress" placeholder="e.g. 42 MG Road" style="padding-left:44px"><i class="fa fa-home" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--txt3)"></i></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="form-group" style="margin-bottom:0"><label class="form-label">Pincode</label><input class="form-input" type="text" id="bookPin" placeholder="560001"></div>
+            <div class="form-group" style="margin-bottom:0"><label class="form-label">Landmark</label><input class="form-input" type="text" id="bookLandmark" placeholder="Near Metro Station"></div>
+          </div>
+        </div>
+        <div class="card animate-up delay-2">
+          <div class="form-section-title"><i class="fa fa-tshirt"></i> 3. Clothes Type</div>
+          <div class="clothes-checkboxes">
+            <div class="clothes-item" onclick="toggleClothes(this,'casuals')"><span class="clothes-icon">👕</span><span class="clothes-label">Casuals</span></div>
+            <div class="clothes-item" onclick="toggleClothes(this,'formals')"><span class="clothes-icon">👔</span><span class="clothes-label">Formals</span></div>
+            <div class="clothes-item" onclick="toggleClothes(this,'woolens')"><span class="clothes-icon">🧥</span><span class="clothes-label">Woolens</span></div>
+            <div class="clothes-item" onclick="toggleClothes(this,'delicates')"><span class="clothes-icon">🩱</span><span class="clothes-label">Delicates</span></div>
+            <div class="clothes-item" onclick="toggleClothes(this,'bedsheets')"><span class="clothes-icon">🛏️</span><span class="clothes-label">Bedsheets</span></div>
+            <div class="clothes-item" onclick="toggleClothes(this,'drycl')"><span class="clothes-icon">🥼</span><span class="clothes-label">Dry Clean</span></div>
+          </div>
+          <div style="margin-top:20px">
+            <label class="form-label">Estimated Weight</label>
+            <div class="weight-display" id="weightDisplay">3.0 kg</div>
+            <input type="range" class="weight-slider" id="weightSlider" min="1" max="15" step="0.5" value="3" oninput="updateWeight(this.value)">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt3)"><span>1 kg</span><span>15 kg</span></div>
+          </div>
+        </div>
+        <div class="card animate-up delay-3">
+          <div class="form-section-title"><i class="fa fa-calendar"></i> 4. Pickup Date & Time</div>
+          <div class="form-group" style="margin-bottom:14px"><label class="form-label">Pickup Date</label><input class="form-input" type="date" id="pickupDate"></div>
+          <label class="form-label mb-8">Time Slot</label>
+          <div class="time-slots">
+            <div class="time-slot selected" onclick="selectTime(this,'9:00 AM')">9:00 AM</div>
+            <div class="time-slot" onclick="selectTime(this,'10:00 AM')">10:00 AM</div>
+            <div class="time-slot" onclick="selectTime(this,'11:00 AM')">11:00 AM</div>
+            <div class="time-slot" onclick="selectTime(this,'12:00 PM')">12:00 PM</div>
+            <div class="time-slot disabled">1:00 PM</div>
+            <div class="time-slot" onclick="selectTime(this,'2:00 PM')">2:00 PM</div>
+            <div class="time-slot" onclick="selectTime(this,'3:00 PM')">3:00 PM</div>
+            <div class="time-slot" onclick="selectTime(this,'4:00 PM')">4:00 PM</div>
+            <div class="time-slot" onclick="selectTime(this,'5:00 PM')">5:00 PM</div>
+            <div class="time-slot" onclick="selectTime(this,'6:00 PM')">6:00 PM</div>
+          </div>
+        </div>
+        <div class="card animate-up delay-4">
+          <div class="form-section-title"><i class="fa fa-sticky-note"></i> 5. Special Instructions <span style="font-size:11px;color:var(--txt3);text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></div>
+          <textarea class="special-field" id="bookInstructions" placeholder="e.g. Handle delicates with care, use fragrance-free detergent..."></textarea>
+        </div>
+      </div>
+      <div class="animate-up delay-2">
+        <div class="summary-card">
+          <div class="summary-title"><i class="fa fa-receipt" style="color:var(--blue)"></i> Order Summary</div>
+          <div class="summary-line"><span class="key">Laundry</span><span class="val" id="sumLaundry">—</span></div>
+          <div class="summary-line"><span class="key">Pickup</span><span class="val" id="sumDate">Not selected</span></div>
+          <div class="summary-line"><span class="key">Time Slot</span><span class="val" id="sumTime">9:00 AM</span></div>
+          <div class="summary-line"><span class="key">Clothes</span><span class="val" id="sumClothes">None selected</span></div>
+          <div class="summary-line"><span class="key">Weight</span><span class="val" id="sumWeight">3.0 kg</span></div>
+          <div class="summary-line"><span class="key">Rate</span><span class="val" id="sumRate">₹60/kg</span></div>
+          <div class="divider"></div>
+          <div class="summary-line" style="border-bottom:none"><span class="key fw-700">Estimated Total</span><span class="summary-total" id="sumTotal">₹180</span></div>
+          <button class="btn btn-primary btn-full btn-lg mt-24 btn-glow-pulse" onclick="confirmBooking()"><i class="fa fa-check-circle"></i> Confirm Booking</button>
+          <div style="margin-top:16px;font-size:11px;color:var(--txt3);text-align:center;line-height:1.6"><i class="fa fa-shield-alt" style="color:var(--green)"></i> Secure booking · Free cancellation within 30 min</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRACKING PAGE -->
+<div id="page-tracking" class="page">
+  <div class="page-wrap">
+    <div class="page-header"><div class="page-eyebrow">Live Tracking</div><h1 class="page-title">Track Your <span class="grad">Order</span></h1><p class="page-desc">Real-time updates on your laundry order status.</p></div>
+    <div class="order-search animate-up"><input class="form-input" type="text" id="orderIdInput" placeholder="Enter Order ID (e.g. LC-2841)" value="LC-2841"><button class="btn btn-primary" onclick="loadOrder()"><i class="fa fa-search"></i> Track</button></div>
+    <div class="order-chip animate-up delay-1">
+      <div class="order-option active" onclick="loadByStatus('picked',this)">LC-2841</div>
+      <div class="order-option" onclick="loadByStatus('accepted',this)">LC-2843</div>
+      <div class="order-option" onclick="loadByStatus('washing',this)">LC-2845</div>
+      <div class="order-option" onclick="loadByStatus('delivered',this)">LC-2846</div>
+    </div>
+    <div class="tracking-layout">
+      <div class="card animate-up delay-2">
+        <div class="overall-progress">
+          <div class="progress-header"><span class="progress-label">Overall Progress</span><span class="progress-pct" id="progressPct">60%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:60%"></div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="stepper" id="stepper"></div>
+      </div>
+      <div class="animate-up delay-3">
+        <div class="info-card">
+          <div class="delivery-estimate"><div class="delivery-time" id="deliveryTime">~2-3 hrs</div><div class="delivery-label">Estimated delivery</div></div>
+          <div class="info-row"><span class="info-key">Order ID</span><span class="info-val" style="font-family:var(--mono);color:var(--blue)" id="infoOrderId">LC-2841</span></div>
+          <div class="info-row"><span class="info-key">Laundry</span><span class="info-val">SparkWash Pro</span></div>
+          <div class="info-row"><span class="info-key">Current Status</span><span class="info-val" id="infoStatus"><span class="badge badge-blue">Picked Up</span></span></div>
+          <div class="info-row"><span class="info-key">Clothes</span><span class="info-val">Casuals + Formals (3.5 kg)</span></div>
+          <div class="info-row" style="border-bottom:none"><span class="info-key">Placed</span><span class="info-val">Today, 1:45 PM</span></div>
+          <div class="divider"></div>
+          <button class="btn btn-outline btn-full btn-sm" style="margin-bottom:8px" onclick="Toast.show('Calling SparkWash Pro...','info',2000)"><i class="fa fa-phone"></i> Call Laundry</button>
+          <button class="btn btn-outline btn-full btn-sm" onclick="Toast.show('Opening chat...','info',2000)"><i class="fa fa-comment"></i> Send Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OWNER DASHBOARD -->
+<div id="page-owner" class="page">
+  <div class="page-wrap">
+    <div class="owner-header animate-up">
+      <div class="owner-info">
+        <div class="owner-avatar">🫧</div>
+        <div>
+          <div class="owner-name" id="ownerDisplayName">SparkWash Pro</div>
+          <div class="owner-meta">
+            <span><i class="fa fa-map-marker-alt" style="color:var(--blue)"></i> MG Road, Bengaluru</span>
+            <span><i class="fa fa-star" style="color:var(--amber)"></i> 4.9 (312 reviews)</span>
+            <span><i class="fa fa-clock" style="color:var(--green)"></i> Mon–Sat, 8AM–8PM</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div class="toggle-status open" id="shopToggle" onclick="toggleShop()"><div class="status-toggle-dot"></div><span class="toggle-status-label" id="shopStatus">Open for Orders</span></div>
+        <button class="btn btn-outline btn-sm" onclick="Toast.show('Settings coming soon!','info')"><i class="fa fa-cog"></i> Settings</button>
+      </div>
+    </div>
+    <div class="stat-grid animate-up delay-1">
+      <div class="stat-box"><div class="stat-num" id="statPending">2</div><div class="stat-label">Pending</div></div>
+      <div class="stat-box"><div class="stat-num" id="statActive">3</div><div class="stat-label">Active</div></div>
+      <div class="stat-box"><div class="stat-num">₹4,280</div><div class="stat-label">Today's Revenue</div></div>
+      <div class="stat-box"><div class="stat-num">98%</div><div class="stat-label">Acceptance Rate</div></div>
+    </div>
+    <div class="earnings-panel animate-up delay-2">
+      <div class="earnings-box"><div class="earnings-num">₹28,450</div><div class="earnings-label">This Month's Earnings</div></div>
+      <div class="earnings-box" style="background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border-color:rgba(16,185,129,0.15)"><div class="earnings-num" style="background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">147</div><div class="earnings-label">Orders This Month</div></div>
+    </div>
+    <div class="order-tabs animate-up delay-2">
+      <div class="order-tab active" onclick="setOwnerTab('all',this)">All Orders <span class="tab-count" id="cntAll">6</span></div>
+      <div class="order-tab" onclick="setOwnerTab('pending',this)">Pending <span class="tab-count" id="cntPending">2</span></div>
+      <div class="order-tab" onclick="setOwnerTab('accepted',this)">Active <span class="tab-count" id="cntActive">2</span></div>
+      <div class="order-tab" onclick="setOwnerTab('delivered',this)">Delivered <span class="tab-count" id="cntDone">1</span></div>
+    </div>
+    <div class="orders-list animate-up delay-3" id="ownerOrdersList"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CORE UTILITIES
+// ============================================================
+const Auth = {
+  login(name, email, role) { localStorage.setItem('lc_user', JSON.stringify({ name, email, role, loggedIn: true })); },
+  logout() { localStorage.removeItem('lc_user'); nav('login'); },
+  getUser() { try { return JSON.parse(localStorage.getItem('lc_user')); } catch { return null; } },
+  isLoggedIn() { return !!this.getUser()?.loggedIn; }
+};
+const Toast = {
+  show(message, type = 'success', duration = 3500) {
+    const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
+    t.innerHTML = `<span class="toast-icon">${icons[type]}</span><span>${message}</span>`;
+    c.appendChild(t);
+    setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 350); }, duration);
+  }
+};
+const Loader = {
+  show(text='Loading...') { document.getElementById('loaderText').textContent=text; document.getElementById('globalLoader').classList.add('show'); },
+  hide() { document.getElementById('globalLoader').classList.remove('show'); }
+};
+const Modal = {
+  show({ icon='✅', title='', desc='', btnText='Close', onClose=null }={}) {
+    document.getElementById('mIcon').textContent = icon;
+    document.getElementById('mTitle').textContent = title;
+    document.getElementById('mDesc').textContent = desc;
+    const btn = document.getElementById('mBtn');
+    btn.textContent = btnText;
+    btn.onclick = () => { this.hide(); if(onClose) onClose(); };
+    document.getElementById('globalModal').classList.add('show');
+  },
+  hide() { document.getElementById('globalModal').classList.remove('show'); }
+};
+window.Toast = Toast;
+
+// ============================================================
+// DUMMY DATA
+// ============================================================
+const DummyData = {
+  laundries: [
+    { id:1, name:'SparkWash Pro', distance:'0.4 km', rating:4.9, reviews:312, price:'₹60/kg', tags:['Express','Dry Clean'], color:'#4f8ef7', open:true },
+    { id:2, name:'FreshPress Studio', distance:'0.9 km', rating:4.7, reviews:198, price:'₹50/kg', tags:['Folding','Iron'], color:'#8b5cf6', open:true },
+    { id:3, name:'CleanCycle Hub', distance:'1.2 km', rating:4.6, reviews:145, price:'₹45/kg', tags:['Pickup','Delivery'], color:'#06b6d4', open:true },
+    { id:4, name:'WhiteWave Laundry', distance:'1.8 km', rating:4.5, reviews:87, price:'₹55/kg', tags:['Eco-Friendly'], color:'#10b981', open:false },
+    { id:5, name:'BrightSpin Cleaners', distance:'2.1 km', rating:4.8, reviews:231, price:'₹65/kg', tags:['Premium','Stain Removal'], color:'#ec4899', open:true },
+    { id:6, name:'QuickFold Express', distance:'2.6 km', rating:4.4, reviews:64, price:'₹40/kg', tags:['Budget','Fast'], color:'#f59e0b', open:true },
+  ],
+  orders: [
+    { id:'LC-2841', customer:'Rahul Sharma', address:'42 MG Road, Bengaluru', clothes:'Casuals + Formals', weight:'3.5 kg', time:'Today, 2:00 PM', status:'pending', phone:'+91 98765 43210' },
+    { id:'LC-2842', customer:'Priya Mehta', address:'7 Koramangala, Bengaluru', clothes:'Delicates + Woolens', weight:'2.0 kg', time:'Today, 3:30 PM', status:'pending', phone:'+91 87654 32109' },
+    { id:'LC-2843', customer:'Amit Patel', address:'15 Indiranagar, Bengaluru', clothes:'Dry Clean Only', weight:'1.5 kg', time:'Today, 4:00 PM', status:'accepted', phone:'+91 76543 21098' },
+    { id:'LC-2844', customer:'Sneha Kumar', address:'88 HSR Layout, Bengaluru', clothes:'Casuals', weight:'4.0 kg', time:'Yesterday, 11:00 AM', status:'picked', phone:'+91 65432 10987' },
+    { id:'LC-2845', customer:'Vikram Singh', address:'3 Whitefield, Bengaluru', clothes:'Bedsheets + Towels', weight:'5.5 kg', time:'Yesterday, 9:00 AM', status:'washing', phone:'+91 54321 09876' },
+    { id:'LC-2846', customer:'Anjali Nair', address:'22 Jayanagar, Bengaluru', clothes:'Formals + Shirts', weight:'2.5 kg', time:'2 days ago', status:'delivered', phone:'+91 43210 98765' },
+  ],
+  trackingSteps: [
+    { key:'pending',  label:'Order Placed',  desc:'Your order has been placed successfully.',   icon:'📋', time:'Today, 1:45 PM' },
+    { key:'accepted', label:'Accepted',       desc:'SparkWash Pro has accepted your order.',     icon:'✅', time:'Today, 2:10 PM' },
+    { key:'picked',   label:'Picked Up',      desc:'Your clothes have been picked up.',          icon:'🚗', time:'Today, 2:45 PM' },
+    { key:'washing',  label:'Washing',        desc:'Your clothes are being washed.',             icon:'🫧', time:'—' },
+    { key:'delivered',label:'Delivered',      desc:'Your clothes have been delivered.',          icon:'🎉', time:'—' },
+  ]
+};
+
+// ============================================================
+// ROUTER
+// ============================================================
+const PROTECTED_CUSTOMER = ['customer','booking','tracking'];
+const PROTECTED_OWNER = ['owner'];
+let currentPage = '';
+
+function nav(page) {
+  const user = Auth.getUser();
+  // Auth guards
+  if (PROTECTED_CUSTOMER.includes(page) || PROTECTED_OWNER.includes(page)) {
+    if (!user?.loggedIn) { Toast.show('Please log in first.', 'error'); page = 'login'; }
+    else if (PROTECTED_OWNER.includes(page) && user.role !== 'owner') {
+      Toast.show('This page is for laundry owners only.', 'error'); page = 'customer'; 
+    } else if (PROTECTED_CUSTOMER.includes(page) && user.role !== 'customer') {
+      Toast.show('This page is for customers only.', 'error'); page = 'owner';
+    }
+  }
+  // Redirect logged-in user away from auth pages
+  if ((page === 'login' || page === 'signup') && user?.loggedIn) {
+    page = user.role === 'owner' ? 'owner' : 'customer';
+  }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (!el) return;
+  el.classList.add('active');
+  currentPage = page;
+  window.scrollTo(0,0);
+  updateNav();
+  onPageLoad(page);
+  // Update orb color per page
+  const orb = document.getElementById('orb1');
+  const colors = { home:'var(--blue)', login:'var(--blue)', signup:'var(--purple)', customer:'var(--blue)', booking:'var(--purple)', tracking:'var(--cyan)', owner:'var(--purple)' };
+  orb.style.background = colors[page] || 'var(--blue)';
+}
+
+function updateNav() {
+  const user = Auth.getUser();
+  const links = document.getElementById('navLinks');
+  const mob = document.getElementById('mobileMenu');
+  const userWrap = document.getElementById('navUserWrap');
+  if (!user?.loggedIn) {
+    links.innerHTML = `
+      <a onclick="nav('home')" class="${currentPage==='home'?'active':''}">Home</a>
+      <a onclick="nav('login')" class="${currentPage==='login'?'active':''}">Login</a>
+      <a onclick="nav('signup')" class="${currentPage==='signup'?'active':''}">Sign Up</a>
+    `;
+    mob.innerHTML = `<a onclick="nav('home');mob()">Home</a><a onclick="nav('login');mob()">Login</a><a onclick="nav('signup');mob()">Sign Up</a>`;
+    userWrap.style.display = 'none';
+  } else if (user.role === 'customer') {
+    links.innerHTML = `
+      <a onclick="nav('home')" class="${currentPage==='home'?'active':''}">Home</a>
+      <a onclick="nav('customer')" class="${currentPage==='customer'?'active':''}">Dashboard</a>
+      <a onclick="nav('booking')" class="${currentPage==='booking'?'active':''}">Book Pickup</a>
+      <a onclick="nav('tracking')" class="${currentPage==='tracking'?'active':''}">Track Order</a>
+      <a onclick="Auth.logout()" style="color:var(--red)">Logout</a>
+    `;
+    mob.innerHTML = `<a onclick="nav('home');mob()">Home</a><a onclick="nav('customer');mob()">Dashboard</a><a onclick="nav('booking');mob()">Book Pickup</a><a onclick="nav('tracking');mob()">Track Order</a><a onclick="Auth.logout()" style="color:var(--red)">Logout</a>`;
+    userWrap.style.display = 'flex';
+    document.getElementById('navAvatar').textContent = (user.name?.[0]||'U').toUpperCase();
+    document.getElementById('navUserName').textContent = user.name?.split(' ')[0] || 'User';
+  } else {
+    links.innerHTML = `
+      <a onclick="nav('home')" class="${currentPage==='home'?'active':''}">Home</a>
+      <a onclick="nav('owner')" class="${currentPage==='owner'?'active':''}">My Dashboard</a>
+      <a onclick="Auth.logout()" style="color:var(--red)">Logout</a>
+    `;
+    mob.innerHTML = `<a onclick="nav('home');mob()">Home</a><a onclick="nav('owner');mob()">My Dashboard</a><a onclick="Auth.logout()" style="color:var(--red)">Logout</a>`;
+    userWrap.style.display = 'flex';
+    document.getElementById('navAvatar').textContent = (user.name?.[0]||'S').toUpperCase();
+    document.getElementById('navUserName').textContent = user.name?.split(' ')[0] || 'Owner';
+  }
+}
+function mob() { document.getElementById('mobileMenu').classList.remove('open'); }
+document.getElementById('navBurger').addEventListener('click', () => { document.getElementById('mobileMenu').classList.toggle('open'); });
+
+// ============================================================
+// PAGE INIT CALLBACKS
+// ============================================================
+function onPageLoad(page) {
+  if (page === 'customer') initCustomerPage();
+  if (page === 'booking') initBookingPage();
+  if (page === 'tracking') initTrackingPage();
+  if (page === 'owner') initOwnerPage();
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+let loginRole = 'customer';
+function selectLoginRole(role, el) {
+  loginRole = role;
+  document.querySelectorAll('#page-login .role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function togglePw(inputId, iconId) {
+  const inp = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  if (inp.type === 'password') { inp.type='text'; icon.className='fa fa-eye-slash'; }
+  else { inp.type='password'; icon.className='fa fa-eye'; }
+}
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPw').value.trim();
+  if (!email) { Toast.show('Please enter your email address.','error'); return; }
+  if (!pw) { Toast.show('Please enter your password.','error'); return; }
+  if (!email.includes('@')) { Toast.show('Please enter a valid email address.','error'); return; }
+  Loader.show('Signing you in...');
+  setTimeout(() => {
+    Loader.hide();
+    const name = loginRole === 'customer' ? 'Rahul Sharma' : 'SparkWash Pro';
+    Auth.login(name, email, loginRole);
+    Toast.show('Welcome back! Redirecting to your dashboard...','success');
+    setTimeout(() => nav(loginRole === 'owner' ? 'owner' : 'customer'), 900);
+  }, 1600);
+}
+
+// ============================================================
+// SIGNUP
+// ============================================================
+let signupRole = 'customer';
+function selectSignupRole(role, el) {
+  signupRole = role;
+  document.querySelectorAll('#page-signup .role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('signupPhoneGroup').style.display = role === 'owner' ? 'block' : 'none';
+}
+function checkStrength(pw) {
+  const fill = document.getElementById('strengthFill');
+  const hint = document.getElementById('strengthHint');
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    {w:'0%',c:'',t:'Enter a password'},
+    {w:'25%',c:'var(--red)',t:'Weak — too short or simple'},
+    {w:'50%',c:'var(--amber)',t:'Fair — add numbers or symbols'},
+    {w:'75%',c:'var(--blue)',t:'Good — almost there!'},
+    {w:'100%',c:'var(--green)',t:'Strong password ✓'},
+  ];
+  const l = pw.length ? levels[Math.min(score+1,4)] : levels[0];
+  fill.style.width = l.w; fill.style.background = l.c;
+  hint.textContent = l.t; hint.style.color = l.c || 'var(--txt3)';
+}
+function doSignup() {
+  const first = document.getElementById('signupFirst').value.trim();
+  const last = document.getElementById('signupLast').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const pw = document.getElementById('signupPw').value;
+  const cpw = document.getElementById('signupConfirm').value;
+  if (!first || !last) { Toast.show('Please enter your full name.','error'); return; }
+  if (!email || !email.includes('@')) { Toast.show('Please enter a valid email.','error'); return; }
+  if (pw.length < 6) { Toast.show('Password must be at least 6 characters.','error'); return; }
+  if (pw !== cpw) { Toast.show('Passwords do not match.','error'); return; }
+  Loader.show('Creating your account...');
+  setTimeout(() => {
+    Loader.hide();
+    Auth.login(`${first} ${last}`, email, signupRole);
+    Toast.show('Account created! Welcome to Laundry Connect!','success');
+    setTimeout(() => nav(signupRole === 'owner' ? 'owner' : 'customer'), 900);
+  }, 1800);
+}
+
+// ============================================================
+// CUSTOMER PAGE
+// ============================================================
+const laundryIcons = ['🫧','✨','🌊','🌿','💫','⚡'];
+let customerFilter = 'all';
+function initCustomerPage() {
+  customerFilter = 'all';
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  document.querySelector('.filter-chip').classList.add('active');
+  const si = document.getElementById('searchInput');
+  if (si) si.value = '';
+  renderCards(DummyData.laundries);
+}
+function renderCards(data) {
+  const grid = document.getElementById('laundryGrid');
+  if (!data.length) { grid.innerHTML='<div style="color:var(--txt3);font-size:14px;padding:32px;text-align:center;grid-column:1/-1">No laundry services match your search.</div>'; return; }
+  grid.innerHTML = data.map((l,i) => `
+    <div class="laundry-card" style="animation-delay:${i*0.06}s">
+      <div class="card-top">
+        <div class="card-icon-wrap" style="background:${l.color}22">${laundryIcons[i%laundryIcons.length]}</div>
+        <div class="card-status"><div class="status-dot" style="background:${l.open?'var(--green)':'var(--txt3)'}"></div><span style="color:${l.open?'var(--green)':'var(--txt3)'}">${l.open?'Open Now':'Closed'}</span></div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">${l.name}</div>
+        <div class="card-meta"><span><i class="fa fa-map-marker-alt" style="color:${l.color}"></i> ${l.distance}</span><span><i class="fa fa-clock"></i> ~45 min pickup</span></div>
+        <div class="card-rating"><div class="stars">${'★'.repeat(Math.floor(l.rating))}${'☆'.repeat(5-Math.floor(l.rating))}</div><div class="rating-num">${l.rating}</div><div class="rating-count">(${l.reviews} reviews)</div></div>
+        <div class="card-tags">${l.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="card-footer">
+        <div><div class="card-price">${l.price} <span>per wash</span></div></div>
+        ${l.open ? `<button class="btn btn-primary btn-sm" onclick="nav('booking')"><i class="fa fa-shopping-bag"></i> Book Pickup</button>` : `<button class="btn btn-outline btn-sm" disabled style="opacity:0.5;cursor:not-allowed">Closed</button>`}
+      </div>
+    </div>
+  `).join('');
+}
+function setFilter(f, el) {
+  customerFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterCards();
+}
+function filterCards() {
+  const q = (document.getElementById('searchInput')?.value||'').toLowerCase();
+  let data = [...DummyData.laundries];
+  if (customerFilter === 'open') data = data.filter(l=>l.open);
+  else if (customerFilter === 'express') data = data.filter(l=>l.tags.includes('Express'));
+  else if (customerFilter === 'drycl') data = data.filter(l=>l.tags.includes('Dry Clean'));
+  else if (customerFilter === 'eco') data = data.filter(l=>l.tags.includes('Eco-Friendly'));
+  else if (customerFilter === 'budget') data = data.filter(l=>l.tags.includes('Budget'));
+  if (q) data = data.filter(l=>l.name.toLowerCase().includes(q)||l.tags.some(t=>t.toLowerCase().includes(q)));
+  const sort = document.getElementById('sortSelect')?.value;
+  if (sort==='rating') data.sort((a,b)=>b.rating-a.rating);
+  else if (sort==='price') data.sort((a,b)=>parseInt(a.price)-parseInt(b.price));
+  renderCards(data);
+}
+
+// ============================================================
+// BOOKING PAGE
+// ============================================================
+let bookSelectedLaundry = DummyData.laundries[0];
+let bookClothes = new Set();
+let bookTime = '9:00 AM';
+
+function initBookingPage() {
+  bookSelectedLaundry = DummyData.laundries[0];
+  bookClothes = new Set();
+  bookTime = '9:00 AM';
+  const today = new Date().toISOString().split('T')[0];
+  const pd = document.getElementById('pickupDate');
+  if (pd) { pd.min=today; pd.value=today; }
+  document.getElementById('sumDate').textContent = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('weightSlider').value = 3;
+  document.getElementById('weightDisplay').textContent = '3.0 kg';
+  document.getElementById('sumWeight').textContent = '3.0 kg';
+  document.querySelectorAll('.clothes-item').forEach(el=>el.classList.remove('checked'));
+  document.querySelectorAll('.time-slot').forEach((s,i)=>{ s.classList.remove('selected'); if(i===0) s.classList.add('selected'); });
+  renderBookingLaundries();
+  document.getElementById('pickupDate').addEventListener('change', function(){
+    document.getElementById('sumDate').textContent = new Date(this.value+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  });
+}
+function renderBookingLaundries() {
+  const list = document.getElementById('bookLaundryList');
+  const icons2 = ['🫧','✨','🌊','🌿','💫','⚡'];
+  list.innerHTML = DummyData.laundries.filter(l=>l.open).map((l,i)=>`
+    <div class="laundry-select-card ${i===0?'selected':''}" onclick="selectBookLaundry(${l.id},this,'${l.name}','${l.price}')">
+      <div class="ls-icon" style="background:${l.color}22">${icons2[i]}</div>
+      <div><div class="ls-name">${l.name}</div><div class="ls-detail"><i class="fa fa-map-marker-alt"></i> ${l.distance} · ${l.price}</div></div>
+      <i class="fa fa-check-circle check-mark"></i>
+    </div>
+  `).join('');
+  updateBookSummary();
+}
+function selectBookLaundry(id, el, name, price) {
+  document.querySelectorAll('.laundry-select-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  bookSelectedLaundry = DummyData.laundries.find(l=>l.id===id);
+  updateBookSummary();
+}
+function toggleClothes(el, type) {
+  el.classList.toggle('checked');
+  if (el.classList.contains('checked')) bookClothes.add(type);
+  else bookClothes.delete(type);
+  updateBookSummary();
+}
+function selectTime(el, time) {
+  if (el.classList.contains('disabled')) return;
+  document.querySelectorAll('.time-slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  bookTime = time;
+  document.getElementById('sumTime').textContent = time;
+}
+function updateWeight(v) {
+  document.getElementById('weightDisplay').textContent = parseFloat(v).toFixed(1)+' kg';
+  document.getElementById('sumWeight').textContent = parseFloat(v).toFixed(1)+' kg';
+  updateBookSummary();
+}
+function updateBookSummary() {
+  const rate = parseInt(bookSelectedLaundry?.price||'60');
+  const weight = parseFloat(document.getElementById('weightSlider')?.value||3);
+  const total = Math.round(rate*weight);
+  const clothesList = [...bookClothes].map(c=>c.charAt(0).toUpperCase()+c.slice(1)).join(', ')||'None selected';
+  document.getElementById('sumLaundry').textContent = bookSelectedLaundry?.name||'—';
+  document.getElementById('sumClothes').textContent = clothesList;
+  document.getElementById('sumRate').textContent = `₹${rate}/kg`;
+  document.getElementById('sumTotal').textContent = `₹${total}`;
+}
+function confirmBooking() {
+  const address = document.getElementById('bookAddress').value.trim();
+  if (!address) { Toast.show('Please enter your pickup address.','error'); return; }
+  if (!bookSelectedLaundry) { Toast.show('Please select a laundry service.','error'); return; }
+  if (bookClothes.size===0) { Toast.show('Please select at least one clothes type.','error'); return; }
+  Loader.show('Placing your order...');
+  setTimeout(() => {
+    Loader.hide();
+    Modal.show({ icon:'🎉', title:'Booking Confirmed!', desc:`Your pickup is scheduled at ${bookTime}. ${bookSelectedLaundry.name} will be at your door shortly. Order ID: LC-${Math.floor(2800+Math.random()*200)}`, btnText:'Track My Order', onClose:()=>nav('tracking') });
+  }, 1800);
+}
+
+// ============================================================
+// TRACKING PAGE
+// ============================================================
+const statusOrder = ['pending','accepted','picked','washing','delivered'];
+const statusPct = {pending:20,accepted:40,picked:60,washing:80,delivered:100};
+const statusBadge = {
+  pending:'<span class="badge badge-amber">Pending</span>',
+  accepted:'<span class="badge badge-blue">Accepted</span>',
+  picked:'<span class="badge badge-pur">Picked Up</span>',
+  washing:'<span class="badge badge-cyan">Washing</span>',
+  delivered:'<span class="badge badge-green">Delivered</span>',
+};
+const deliveryETA = {pending:'~4-5 hrs',accepted:'~3-4 hrs',picked:'~2-3 hrs',washing:'~1-2 hrs',delivered:'Delivered!'};
+let trackStatus = 'picked';
+
+function initTrackingPage() {
+  trackStatus = 'picked';
+  document.querySelectorAll('.order-option').forEach((o,i)=>{ o.classList.toggle('active',i===0); });
+  document.getElementById('orderIdInput').value = 'LC-2841';
+  document.getElementById('infoOrderId').textContent = 'LC-2841';
+  renderStepper(trackStatus);
+}
+function renderStepper(status) {
+  const steps = DummyData.trackingSteps;
+  const currentIdx = statusOrder.indexOf(status);
+  document.getElementById('stepper').innerHTML = steps.map((step,i) => {
+    const isDone=i<currentIdx, isCurrent=i===currentIdx;
+    const stateClass=isDone?'done':isCurrent?'current':'waiting';
+    const lineClass=isDone?'filled':'';
+    return `<div class="step ${stateClass}">
+      <div class="step-left">
+        <div class="step-icon ${stateClass}">${step.icon}<span class="check-overlay">✓</span></div>
+        <div class="step-line ${lineClass}"></div>
+      </div>
+      <div class="step-content">
+        <div class="step-label">${step.label}</div>
+        <div class="step-desc">${step.desc}</div>
+        <div class="step-time"><i class="fa fa-clock"></i>${isDone||isCurrent?step.time:'Waiting...'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const pct = statusPct[status];
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPct').textContent = pct+'%';
+  document.getElementById('infoStatus').innerHTML = statusBadge[status];
+  document.getElementById('deliveryTime').textContent = deliveryETA[status];
+}
+function loadByStatus(status, el) {
+  trackStatus = status;
+  document.querySelectorAll('.order-option').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active');
+  const map = {picked:'LC-2841',accepted:'LC-2843',washing:'LC-2845',delivered:'LC-2846'};
+  document.getElementById('orderIdInput').value = map[status]||'LC-2841';
+  document.getElementById('infoOrderId').textContent = map[status]||'LC-2841';
+  renderStepper(status);
+  Toast.show(`Loaded order tracking for ${map[status]}`,'info',2000);
+}
+function loadOrder() {
+  const id = document.getElementById('orderIdInput').value.trim();
+  if (!id.startsWith('LC-')) { Toast.show('Enter a valid order ID (e.g. LC-2841)','error'); return; }
+  Toast.show(`Order ${id} found! Showing tracking status.`,'success',2500);
+}
+
+// ============================================================
+// OWNER PAGE
+// ============================================================
+let ownerOrders = JSON.parse(JSON.stringify(DummyData.orders));
+let ownerTab = 'all';
+let shopOpen = true;
+
+function initOwnerPage() {
+  const user = Auth.getUser();
+  if (user?.name) document.getElementById('ownerDisplayName').textContent = user.name;
+  ownerOrders = JSON.parse(JSON.stringify(DummyData.orders));
+  ownerTab = 'all';
+  shopOpen = true;
+  document.getElementById('shopToggle').classList.add('open');
+  document.getElementById('shopStatus').textContent = 'Open for Orders';
+  document.querySelectorAll('#page-owner .order-tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  renderOwnerOrders();
+}
+function toggleShop() {
+  shopOpen = !shopOpen;
+  document.getElementById('shopToggle').classList.toggle('open',shopOpen);
+  document.getElementById('shopStatus').textContent = shopOpen?'Open for Orders':'Closed';
+  Toast.show(shopOpen?'Your shop is now Open for orders!':'Your shop is now Closed.',shopOpen?'success':'info');
+}
+function setOwnerTab(tab, el) {
+  ownerTab = tab;
+  document.querySelectorAll('#page-owner .order-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderOwnerOrders();
+}
+const statusColors={pending:'amber',accepted:'blue',picked:'pur',washing:'cyan',delivered:'green',rejected:'red'};
+const statusLabel={pending:'Pending',accepted:'Accepted',picked:'Picked Up',washing:'Washing',delivered:'Delivered',rejected:'Rejected'};
+const nextStatus={accepted:'picked',picked:'washing',washing:'delivered'};
+const nextLabel={accepted:'Mark Picked Up',picked:'Mark Washing',washing:'Mark Delivered'};
+function renderOwnerOrders() {
+  const filtered = ownerTab==='all' ? ownerOrders
+    : ownerTab==='accepted' ? ownerOrders.filter(o=>['accepted','picked','washing'].includes(o.status))
+    : ownerOrders.filter(o=>o.status===ownerTab);
+  const list = document.getElementById('ownerOrdersList');
+  if (!filtered.length) { list.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><h3>No orders here</h3><p>This section is empty right now.</p></div>`; updateOwnerCounts(); return; }
+  list.innerHTML = filtered.map((o,i)=>{
+    const isPending=o.status==='pending', hasNext=!!nextStatus[o.status];
+    const color=statusColors[o.status]||'blue';
+    return `<div class="order-card" style="animation-delay:${i*0.06}s">
+      <div class="order-card-header">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="order-id">${o.id}</span><span class="badge badge-${color}">${statusLabel[o.status]}</span>${isPending?'<span class="badge badge-red">● New</span>':''}</div>
+        <span style="font-size:12px;color:var(--txt3)"><i class="fa fa-clock"></i> ${o.time}</span>
+      </div>
+      <div class="order-card-body">
+        <div class="order-field"><span class="order-field-key"><i class="fa fa-user"></i> Customer</span><span class="order-field-val">${o.customer}</span></div>
+        <div class="order-field"><span class="order-field-key"><i class="fa fa-phone"></i> Phone</span><span class="order-field-val">${o.phone}</span></div>
+        <div class="order-field"><span class="order-field-key"><i class="fa fa-map-marker-alt"></i> Address</span><span class="order-field-val">${o.address}</span></div>
+        <div class="order-field"><span class="order-field-key"><i class="fa fa-tshirt"></i> Clothes</span><span class="order-field-val">${o.clothes}</span></div>
+        <div class="order-field"><span class="order-field-key"><i class="fa fa-weight"></i> Weight</span><span class="order-field-val">${o.weight}</span></div>
+        <div class="order-field"><span class="order-field-key"><i class="fa fa-rupee-sign"></i> Estimated</span><span class="order-field-val">₹${Math.round(parseInt(o.weight)*55)}</span></div>
+      </div>
+      <div class="order-card-footer">
+        ${isPending?`<button class="btn btn-success btn-sm" onclick="acceptOrder('${o.id}')"><i class="fa fa-check"></i> Accept</button><button class="btn btn-danger btn-sm" onclick="rejectOrder('${o.id}')"><i class="fa fa-times"></i> Reject</button>`:''}
+        ${hasNext?`<button class="btn btn-primary btn-sm" onclick="advanceStatus('${o.id}')"><i class="fa fa-arrow-right"></i> ${nextLabel[o.status]}</button>`:''}
+        ${o.status==='delivered'?'<span class="badge badge-green" style="font-size:12px;padding:6px 14px"><i class="fa fa-check-circle"></i> Completed</span>':''}
+        ${o.status==='rejected'?'<span class="badge badge-red" style="font-size:12px;padding:6px 14px">Order Rejected</span>':''}
+        <button class="btn btn-outline btn-sm" onclick="Toast.show('Calling ${o.customer}...','info',2000)"><i class="fa fa-phone"></i> Call</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateOwnerCounts();
+}
+function updateOwnerCounts() {
+  document.getElementById('cntAll').textContent = ownerOrders.length;
+  document.getElementById('cntPending').textContent = ownerOrders.filter(o=>o.status==='pending').length;
+  document.getElementById('cntActive').textContent = ownerOrders.filter(o=>['accepted','picked','washing'].includes(o.status)).length;
+  document.getElementById('cntDone').textContent = ownerOrders.filter(o=>o.status==='delivered').length;
+  document.getElementById('statPending').textContent = ownerOrders.filter(o=>o.status==='pending').length;
+  document.getElementById('statActive').textContent = ownerOrders.filter(o=>['accepted','picked','washing'].includes(o.status)).length;
+}
+function acceptOrder(id) { const o=ownerOrders.find(x=>x.id===id); if(o){o.status='accepted';renderOwnerOrders();Toast.show(`Order ${id} accepted! Pickup scheduled.`,'success');} }
+function rejectOrder(id) { const o=ownerOrders.find(x=>x.id===id); if(o){o.status='rejected';renderOwnerOrders();Toast.show(`Order ${id} rejected.`,'error');} }
+function advanceStatus(id) {
+  const o=ownerOrders.find(x=>x.id===id);
+  if(o&&nextStatus[o.status]) {
+    o.status=nextStatus[o.status];
+    renderOwnerOrders();
+    const msgs={picked:'Clothes picked up!',washing:'Washing started!',delivered:'Order delivered! Customer notified.'};
+    Toast.show(msgs[o.status]||`Status updated`,'success');
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+const user = Auth.getUser();
+if (user?.loggedIn) {
+  nav(user.role === 'owner' ? 'owner' : 'customer');
+} else {
+  nav('home');
+}
+</script>
+</body>
+</html>
